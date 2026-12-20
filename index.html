@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dezgital Ops — AI Marketing Command Center</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1424;
+      --panel-2: #121b30;
+      --border: #1e2a45;
+      --text: #e2e8f0;
+      --muted: #8b9bb8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #0f1b33 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(13, 20, 36, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+    }
+    .brand-title h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-title span { font-size: 11px; color: var(--muted); display: block; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .brand-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .brand-btn:hover { color: var(--text); }
+    .brand-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .nav-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .panel-header h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Node Map */
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .node {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+      position: relative;
+    }
+    .node:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .node.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .node-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .node-num { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.5px; }
+    .status-dot {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .status-dot.done { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+    .status-dot.draft { background: rgba(245, 158, 11, 0.16); color: var(--warn); }
+    .node h3 { font-size: 14px; margin-bottom: 4px; }
+    .node p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* Inspector */
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { min-height: 135px; resize: vertical; line-height: 1.45; }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent);
+      color: #06101d;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    /* Bottom Status Bar */
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand-title">
+    <div class="badge-dot"></div>
+    <div>
+      <h1>DEZGITAL OPS // COMMAND CENTER</h1>
+      <span id="active-brand-sub">Active: JS House Painting Service</span>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <div class="brand-switcher" id="brandSwitcher">
+      <button class="brand-btn active" data-brand="js">JS House Painting</button>
+      <button class="brand-btn" data-brand="ghl">GHL VA Agency</button>
+      <button class="brand-btn" data-brand="glow">Glow & Style PH</button>
+      <button class="brand-btn" data-brand="playnest">PlayNest</button>
+    </div>
+    <button class="nav-btn" id="exportCsvBtn">⬇ Export CSV</button>
+    <a class="nav-btn" href="https://jushane1975-dot.github.io/dezsolution-ai-marketing/" target="_blank">🐻 Bear Demo</a>
+  </div>
+</header>
+
+<main>
+  <!-- Left: Workflow Node Map -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2>01–07 Marketing Execution Loop</h2>
+      <span class="pill" id="progressPill">0 / 7 Done</span>
+    </div>
+    <div class="node-grid" id="nodeGrid"></div>
+  </section>
+
+  <!-- Right: Command Inspector -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 id="inspectorTitle">Step 01 — Lead & Trend Researcher</h2>
+      <span class="pill" id="inspectorBrandPill">JS House Painting</span>
+    </div>
+
+    <div>
+      <label for="topicInput">Campaign Topic / Offer Input</label>
+      <input type="text" id="topicInput" placeholder="e.g., Exterior repainting promo in Davao City" />
+    </div>
+
+    <div>
+      <label for="statusSelect">Step Status</label>
+      <select id="statusSelect">
+        <option value="idle">Idle</option>
+        <option value="draft">Drafting / In Review</option>
+        <option value="done">Approved / Done</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="outputArea">Draft Output / Notes</label>
+      <textarea id="outputArea" placeholder="I-paste dito ang output mula sa Gemini o notes mo para sa step na ito..."></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="saveStepBtn">💾 Save Step</button>
+      <button class="btn-secondary" id="copyPromptBtn">📋 Copy Gemini Prompt</button>
+      <button class="btn-secondary" id="markNextBtn">Next Step →</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="footerStatus">Ready — Select a step node to inspect or edit.</span>
+  <span>Storage: Auto-saved in browser (localStorage)</span>
+</footer>
+
+<script>
+  const BRANDS = {
+    js: {
+      name: "JS House Painting Service",
+      short: "JS House Painting",
+      accent: "#38bdf8",
+      soft: "rgba(56, 189, 248, 0.14)",
+      ctx: "Residential & commercial house painting and waterproofing in Davao City. Focus on local trust, surface preparation, and before/after showcases."
+    },
+    ghl: {
+      name: "GHL VA Agency",
+      short: "GHL VA Agency",
+      accent: "#a78bfa",
+      soft: "rgba(167, 139, 250, 0.14)",
+      ctx: "GoHighLevel, local SEO, GBP optimization, and zero-cost automation services for small businesses."
+    },
+    glow: {
+      name: "Glow & Style PH",
+      short: "Glow & Style PH",
+      accent: "#fb7185",
+      soft: "rgba(251, 113, 133, 0.14)",
+      ctx: "TikTok affiliate home goods and everyday consumer finds for Filipino shoppers."
+    },
+    playnest: {
+      name: "PlayNest",
+      short: "PlayNest",
+      accent: "#34d399",
+      soft: "rgba(52, 211, 153, 0.14)",
+      ctx: "Interactive children's learning bundles, digital flipbooks, and toddler activity kits."
+    }
+  };
+
+  const STEPS = [
+    { id: "01", title: "Lead & Trend Researcher", desc: "Hanapin ang trending hooks, local pain points, at content angles." },
+    { id: "02", title: "Hooks & Copywriter", desc: "Isulat ang short caption, hook, at pinned comment CTA." },
+    { id: "03", title: "Visual Prompt Engineer", desc: "Layout instructions, Canva slide plan, o AI image prompt." },
+    { id: "04", title: "Short Video Producer", desc: "15–30s Reels/TikTok shot list at voiceover script." },
+    { id: "05", title: "Approval Gate", desc: "Human review checklist bago i-publish." },
+    { id: "06", title: "Scheduler", desc: "Final date, time, at target platform (FB / GBP / TikTok)." },
+    { id: "07", title: "Report", desc: "Views, clicks, calls, o lessons learned pagkatapos mag-post." }
+  ];
+
+  const STORAGE_KEY = "dezgital_ops_v1";
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  let activeBrand = "js";
+  let activeStepId = "01";
+
+  function getStepData(brand, stepId) {
+    if (!state[brand]) state[brand] = {};
+    if (!state[brand][stepId]) state[brand][stepId] = { topic: "", status: "idle", output: "" };
+    return state[brand][stepId];
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function applyBrandTheme() {
+    const b = BRANDS[activeBrand];
+    document.documentElement.style.setProperty("--accent", b.accent);
+    document.documentElement.style.setProperty("--accent-soft", b.soft);
+    document.getElementById("active-brand-sub").textContent = "Active: " + b.name;
+    document.getElementById("inspectorBrandPill").textContent = b.short;
+  }
+
+  function renderNodes() {
+    const grid = document.getElementById("nodeGrid");
+    grid.innerHTML = "";
+    let doneCount = 0;
+
+    STEPS.forEach(step => {
+      const data = getStepData(activeBrand, step.id);
+      if (data.status === "done") doneCount++;
+
+      const div = document.createElement("div");
+      div.className = "node" + (step.id === activeStepId ? " active" : "");
+      div.onclick = () => {
+        activeStepId = step.id;
+        renderNodes();
+        renderInspector();
+      };
+
+      const statusLabel = data.status === "done" ? "Done" : data.status === "draft" ? "Draft" : "Idle";
+      const statusClass = data.status === "done" ? "done" : data.status === "draft" ? "draft" : "";
+
+      div.innerHTML = `
+        <div class="node-top">
+          <span class="node-num">STEP ${step.id}</span>
+          <span class="status-dot ${statusClass}">${statusLabel}</span>
+        </div>
+        <h3>${step.title}</h3>
+        <p>${step.desc}</p>
+      `;
+      grid.appendChild(div);
+    });
+
+    document.getElementById("progressPill").textContent = `${doneCount} / 7 Done`;
+  }
+
+  function renderInspector() {
+    const step = STEPS.find(s => s.id === activeStepId);
+    const data = getStepData(activeBrand, activeStepId);
+    document.getElementById("inspectorTitle").textContent = `Step ${step.id} — ${step.title}`;
+    document.getElementById("topicInput").value = data.topic || "";
+    document.getElementById("statusSelect").value = data.status || "idle";
+    document.getElementById("outputArea").value = data.output || "";
+  }
+
+  // Brand switcher
+  document.querySelectorAll(".brand-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".brand-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeBrand = btn.dataset.brand;
+      applyBrandTheme();
+      renderNodes();
+      renderInspector();
+      document.getElementById("footerStatus").textContent = `Switched to ${BRANDS[activeBrand].name}.`;
+    });
+  });
+
+  // Save step
+  document.getElementById("saveStepBtn").addEventListener("click", () => {
+    const data = getStepData(activeBrand, activeStepId);
+    data.topic = document.getElementById("topicInput").value.trim();
+    data.status = document.getElementById("statusSelect").value;
+    data.output = document.getElementById("outputArea").value;
+    saveState();
+    renderNodes();
+    document.getElementById("footerStatus").textContent = `Saved Step ${activeStepId} for ${BRANDS[activeBrand].short}.`;
+  });
+
+  // Copy Gemini prompt
+  document.getElementById("copyPromptBtn").addEventListener("click", () => {
+    const b = BRANDS[activeBrand];
+    const step = STEPS.find(s => s.id === activeStepId);
+    const topic = document.getElementById("topicInput").value.trim() || "(add topic/offer here)";
+    const prompt = `Brand: ${b.name}\nContext: ${b.ctx}\nTask (Step ${step.id} — ${step.title}): ${step.desc}\nTopic / Offer: ${topic}\n\nPlease write concise, ready-to-use output in Taglish or clear English.`;
+    navigator.clipboard.writeText(prompt).then(() => {
+      document.getElementById("footerStatus").textContent = `Copied prompt for Step ${activeStepId}! I-paste sa Gemini.`;
+    });
+  });
+
+  // Next step
+  document.getElementById("markNextBtn").addEventListener("click", () => {
+    const idx = STEPS.findIndex(s => s.id === activeStepId);
+    activeStepId = STEPS[(idx + 1) % STEPS.length].id;
+    renderNodes();
+    renderInspector();
+  });
+
+  // Export CSV (current brand)
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const b = BRANDS[activeBrand];
+    let csv = "Brand,Step,Title,Status,Topic,Output\n";
+    STEPS.forEach(s => {
+      const d = getStepData(activeBrand, s.id);
+      const esc = v => `"${String(v || "").replace(/"/g, '""').replace(/\n/g, " ")}"`;
+      csv += [esc(b.name), esc(s.id), esc(s.title), esc(d.status), esc(d.topic), esc(d.output)].join(",") + "\n";
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${activeBrand}-ops-workflow.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById("footerStatus").textContent = `Exported ${activeBrand}-ops-workflow.csv.`;
+  });
+
+  // Init
+  applyBrandTheme();
+  renderNodes();
+  renderInspector();
+</script>
+</body>
+</html>
